@@ -45,24 +45,42 @@ function animo(cual) {
 }
 function decir(texto) { $("estado").textContent = texto; }
 function mostrarAjustes() { actual = null; callar(); pantalla("ajustes"); decir(""); }
-function inicio(texto = "Tócame y te doy una idea.") {
+function inicio(texto = "Escribe qué quieres, o déjalo vacío, y toca Lanzar.") {
   actual = null; pantalla("pedir"); decir(texto); $("compa").setAttribute("aria-label", "Dame una idea");
 }
 
 /* --- Voz --- */
 let turnoVoz = 0;
+function guardado(k, defecto) { try { return localStorage.getItem(`xelvora-${k}`) || defecto; } catch { return defecto; } }
+function guardar(k, v) { try { localStorage.setItem(`xelvora-${k}`, v); } catch { /* sin almacenamiento */ } }
+function vocesEs() { return "speechSynthesis" in window ? speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang)) : []; }
+function vozElegida() {
+  const v = vocesEs(), nombre = guardado("voz", "");
+  return v.find((x) => x.voiceURI === nombre)
+    || v.find((x) => /\b(male|hombre|masculin[ao]|jorge|juan|diego|ra[uú]l|pablo|carlos)\b/i.test(x.name))
+    || v.find((x) => /^es[-_](MX|US|419)/i.test(x.lang)) || v[0];
+}
+function llenarVoces() {
+  const v = vocesEs(), elegida = vozElegida();
+  $("voces").hidden = !v.length;
+  $("voz").replaceChildren(...v.map((x, i) => {
+    const o = document.createElement("option");
+    o.value = x.voiceURI; o.textContent = `${i + 1}. ${x.name} (${x.lang})`; o.selected = x === elegida; return o;
+  }));
+  $("tono").value = guardado("tono", "0.85");
+}
 function callar() { turnoVoz++; if ("speechSynthesis" in window) speechSynthesis.cancel(); animo(); }
 function leer(texto) {
   callar();
   if (!("speechSynthesis" in window)) return;
   const turno = turnoVoz;
-  const voz = speechSynthesis.getVoices().find((v) => /^es[-_](MX|US|419)/i.test(v.lang))
-    || speechSynthesis.getVoices().find((v) => /^es/i.test(v.lang));
+  const voz = vozElegida(), tono = Number(guardado("tono", "0.85"));
   // En frases cortas, porque Android corta los textos largos.
   const frases = texto.match(/[^.!?\n]+[.!?]*/g) || [];
   frases.forEach((f, i) => {
     const u = new SpeechSynthesisUtterance(f.trim());
     u.lang = voz ? voz.lang : "es-MX"; if (voz) u.voice = voz;
+    u.pitch = tono; u.rate = 0.96;
     u.onstart = () => turno === turnoVoz && animo("hablando");
     u.onerror = () => turno === turnoVoz && animo();
     if (i === frases.length - 1) u.onend = () => turno === turnoVoz && animo();
@@ -95,7 +113,7 @@ function mostrar(issue) {
 }
 function leerActual() {
   const { partes } = partir(actual.body || "");
-  leer(`${actual.title}. ${partes.map(([t, x]) => `${t}: ${x}`).join("\n")}\n¿Qué dices, sí o no?`);
+  leer(`Señor, tengo una propuesta. ${actual.title}. ${partes.map(([t, x]) => `${t}: ${x}`).join("\n")}\n¿Procedo, señor? Diga sí, o no y el motivo.`);
 }
 async function buscar() {
   const lista = await gh("/issues?labels=propuesta-agente&state=open&per_page=10");
@@ -135,7 +153,7 @@ async function responder(texto) {
       const mensaje = nuevos[nuevos.length - 1].body;
       const cerrado = (await gh(`/issues/${issue.number}`)).state === "closed";
       animo();
-      if (cerrado) inicio(`${mensaje}\n\nTócame y te doy otra idea.`);
+      if (cerrado) inicio(`${mensaje}\n\nToca Lanzar y te doy otra idea.`);
       else { mostrar(issue); decir(mensaje); }
       leer(mensaje.replace(/https?:\/\/\S+/g, "el enlace"));
       return;
@@ -202,6 +220,12 @@ $("compa").onclick = () => {
   if (actual) return leerActual();
   decir("Un momento…"); accion(pedir);
 };
+$("lanzar").onclick = () => $("compa").click();
+$("tarea").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("tarea").blur(); $("compa").click(); } };
+$("voz").onchange = () => guardar("voz", $("voz").value);
+$("tono").onchange = () => guardar("tono", $("tono").value);
+$("probar").onclick = () => leer("A sus órdenes, señor. Todos los sistemas están listos.");
+if ("speechSynthesis" in window) { llenarVoces(); speechSynthesis.addEventListener("voiceschanged", llenarVoces); }
 $("si").onclick = () => accion(() => responder("aprobar"));
 $("no").onclick = () => abrirRechazo();
 $("hablar").onclick = escuchar;
