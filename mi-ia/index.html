@@ -39,7 +39,16 @@
 
   <section id="pedir" hidden>
     <label for="tarea">¿Quieres pedirle algo en especial? (opcional)</label>
-    <input id="tarea" maxlength="300" autocomplete="off" placeholder="Ej. un invento de Volver al futuro">
+    <input id="tarea" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="Ej. un invento de Volver al futuro">
+    <button id="lanzar" type="button" class="si">Lanzar</button>
+    <details id="voces" hidden>
+      <summary>Cambiar la voz</summary>
+      <label for="voz">Voz</label>
+      <select id="voz"></select>
+      <label for="tono">Tono</label>
+      <select id="tono"><option value="0.7">Muy grave</option><option value="0.85">Grave</option><option value="1">Normal</option></select>
+      <button id="probar" type="button">Probar la voz</button>
+    </details>
   </section>
 
   <section id="ajustes" hidden>
