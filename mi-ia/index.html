@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1420">
+<title>Xelvora AI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <button id="compa" type="button" aria-label="Dame una idea">
+    <img src="emblema.webp" alt="" width="995" height="518">
+    <svg viewBox="0 0 995 518" aria-hidden="true"><path class="visor" d="M366 244 L498 285 L630 244 L624 262 L498 311 L373 262Z"/></svg>
+  </button>
+  <p class="marca">Xelvora <span>AI</span></p>
+  <p id="estado" role="status" aria-live="polite"></p>
+
+  <section id="propuesta" hidden>
+    <h1 id="titulo"></h1>
+    <div id="partes"></div>
+    <details><summary>Ver el código</summary><pre id="codigo"></pre></details>
+  </section>
+
+  <section id="rechazo" hidden>
+    <label for="motivo">¿Por qué no? Así aprende tus gustos.</label>
+    <textarea id="motivo" rows="3" maxlength="500"></textarea>
+    <div class="fila">
+      <button id="cancelar" type="button">Volver</button>
+      <button id="enviar" type="button" class="si">Enviar</button>
+    </div>
+  </section>
+
+  <section id="pedir" hidden>
+    <label for="tarea">¿Quieres pedirle algo en especial? (opcional)</label>
+    <input id="tarea" maxlength="300" autocomplete="off" placeholder="Ej. un invento de Volver al futuro">
+  </section>
+
+  <section id="ajustes" hidden>
+    <h1>Conectar con tu agente</h1>
+    <p>Esto se hace una sola vez. La clave se queda en este celular.</p>
+    <p><a id="crear" target="_blank" rel="noopener noreferrer">Crear la clave en GitHub</a></p>
+    <label for="token">Pega aquí la clave</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false">
+    <button id="guardar" type="button" class="si">Guardar</button>
+  </section>
+  <button id="instalar" type="button" hidden>Instalar en este celular</button>
+</main>
+<nav id="acciones" hidden>
+  <button id="no" type="button">No</button>
+  <button id="hablar" type="button">Contestar hablando</button>
+  <button id="si" type="button" class="si">Sí</button>
+</nav>
+<button id="desconectar" type="button" hidden>Quitar la clave de este celular</button>
+<script src="app.js"></script>
+</body>
+</html>
